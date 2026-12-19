@@ -1,12 +1,12 @@
-import {buildFiReferenceCheckSum} from './finnish';
-import {buildIsoReferenceCheckSum} from './iso11649';
+import {buildFiReferenceCheckSum} from './finnish.js';
+import {buildIsoReferenceCheckSum} from './iso11649.js';
 
-const rfReg = new RegExp(/^RF(\d\d)/i);
+const rfReg = /^RF(\d\d)/iu;
 type RefType = 'ISO' | 'FI';
 
 interface IOptions {
 	/**
-	 * if true, gives zero padded code
+	 * If true, gives zero padded code
 	 */
 	leadingZeroes?: boolean;
 }
@@ -20,7 +20,7 @@ interface IOptions {
  * @since v0.0.1
  */
 function buildFiReference(code: string, options?: IOptions): string {
-	const values = code.split('').map((v) => parseInt(v, 10));
+	const values = code.split('').map((value) => Math.trunc(Number(value)));
 	let outCode = code;
 	if (options && 'leadingZeroes' in options) {
 		outCode = `0000000000000000000${code}`.slice(-19);
@@ -41,12 +41,21 @@ function buildIsoReference(code: string, options?: IOptions): string {
 	if (code.length === 0) {
 		throw new Error('no data to build Iso Reference');
 	}
-	const preCode = code.replace(/^0+/, '').toUpperCase();
+	const preCode = code.replace(/^0+/u, '').toUpperCase();
 	let outCode = preCode;
 	if (options && 'leadingZeroes' in options) {
 		outCode = `000000000000000000000${preCode}`.slice(-21);
 	}
 	return `RF${buildIsoReferenceCheckSum(preCode.split(''))}${outCode}`;
+}
+
+/**
+ * Removes all whitespace characters from the input code string.
+ * @param {string} code - The reference code to be filtered.
+ * @returns {string} The code string without any whitespace characters.
+ */
+function filterCode(code: string): string {
+	return code.replaceAll(/\s/gu, '');
 }
 
 /**
@@ -67,17 +76,25 @@ export function build(code: string, refType: RefType, options?: IOptions): strin
 		case 'ISO':
 			return buildIsoReference(preCode, options);
 		default:
-			throw new TypeError('Unknown Ref Type');
+			throw new TypeError(`Unknown Ref Type '${refType}'`);
 	}
 }
 
 /**
- * Removes all whitespace characters from the input code string.
- * @param {string} code - The reference code to be filtered.
- * @returns {string} The code string without any whitespace characters.
+ * Gets code type with prefix check and verifying
+ * @param {string} code reference code
+ * @returns {RefType} code type
+ * @throws {TypeError} if refType is unknown
+ * @since v0.0.2
  */
-function filterCode(code: string): string {
-	return code.replace(/\s/g, '');
+export function type(code: string): RefType {
+	const preCode = filterCode(code);
+	if (rfReg.test(preCode) && buildIsoReference(preCode.slice(4)) === preCode) {
+		return 'ISO';
+	} else if (buildFiReference(preCode.slice(0, -1)) === preCode) {
+		return 'FI';
+	}
+	throw new TypeError('Unknown Ref Type');
 }
 
 /**
@@ -92,23 +109,6 @@ export function verify(code: string): boolean {
 		case 'ISO':
 			return buildIsoReference(preCode.slice(4)) === preCode;
 		case 'FI':
-			return buildFiReference(preCode.slice(0, preCode.length - 1)) === preCode;
+			return buildFiReference(preCode.slice(0, -1)) === preCode;
 	}
-}
-
-/**
- * Gets code type with prefix check and verifying
- * @param {string} code reference code
- * @returns {RefType} code type
- * @throws {TypeError} if refType is unknown
- * @since v0.0.2
- */
-export function type(code: string): RefType {
-	const preCode = filterCode(code);
-	if (rfReg.exec(preCode) && buildIsoReference(preCode.slice(4)) === preCode) {
-		return 'ISO';
-	} else if (buildFiReference(preCode.slice(0, preCode.length - 1)) === preCode) {
-		return 'FI';
-	}
-	throw new TypeError('Unknown Ref Type');
 }

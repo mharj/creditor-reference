@@ -1,4 +1,5 @@
-# Bill Reference code build and validation 
+# Bill Reference code build and validation
+
 ![CICD](https://github.com/mharj/creditor-reference/actions/workflows/main.yml/badge.svg)
 [![Maintainability](https://qlty.sh/gh/mharj/projects/creditor-reference/maintainability.svg)](https://qlty.sh/gh/mharj/projects/creditor-reference)
 [![Code Coverage](https://qlty.sh/gh/mharj/projects/creditor-reference/coverage.svg)](https://qlty.sh/gh/mharj/projects/creditor-reference)

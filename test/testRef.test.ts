@@ -1,12 +1,12 @@
 import {describe, expect, it} from 'vitest';
-import {build, type, verify} from '../src';
-import {buildFiReferenceCheckSum} from '../src/finnish';
-import {buildIsoReferenceCheckSum} from '../src/iso11649';
+import {buildFiReferenceCheckSum} from '../src/finnish.js';
+import {build, type, verify} from '../src/index.js';
+import {buildIsoReferenceCheckSum} from '../src/iso11649.js';
 
 describe('reference codes', () => {
 	describe('buildFiReferenceCheckSum', () => {
 		it('should return correct checksum', () => {
-			expect(buildFiReferenceCheckSum('9008522001013101182'.split('').map((v) => parseInt(v, 10)))).to.be.eq(8);
+			expect(buildFiReferenceCheckSum('9008522001013101182'.split('').map((value) => Math.trunc(Number(value))))).to.be.eq(8);
 		});
 	});
 	describe('buildIsoReferenceCheckSum', () => {
@@ -26,11 +26,11 @@ describe('reference codes', () => {
 		it('should build ref codes', () => {
 			expect(build('99999 88888 77777 6666', 'FI')).to.be.eq('99999888887777766668');
 			expect(build('11111 22222 33333 44444 5', 'ISO')).to.be.eq('RF39111112222233333444445');
-			expect(build('00000 00008', 'ISO')).to.be.eq('RF798'); // should trim leading zeroes
+			expect(build('00000 00008', 'ISO')).to.be.eq('RF798'); // Should trim leading zeroes
 			expect(build('s0MeTe5T', 'ISO')).to.be.eq('RF32S0METE5T');
 			expect(build('539007547034', 'ISO', {leadingZeroes: true}))
 				.to.be.eq('RF18000000000539007547034')
-				.and.length(25); // header + 21
+				.and.length(25); // Header + 21
 			expect(build('8', 'FI', {leadingZeroes: true}))
 				.to.be.eq('00000000000000000084')
 				.and.length(20); // 19 + check
