@@ -1,6 +1,6 @@
 {
     "name": "creditor-reference",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "description": "creditor reference code builder and verification",
     "type": "module",
     "main": "./dist/index.cjs",
